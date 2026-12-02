@@ -1,1 +1,7 @@
-<Solution />
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Project Path="OrderService.API/OrderService.API.csproj" />
+  <Project Path="ProductService.API/ProductService.API.csproj" />
+</Solution>
