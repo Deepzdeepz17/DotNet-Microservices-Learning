@@ -16,6 +16,7 @@ builder.Services.AddSingleton<
 builder.Services.AddHttpClient("ProductService", client =>
 {
     client.BaseAddress = new Uri("http://localhost:5001/");
+    client.Timeout = TimeSpan.FromSeconds(5);
 });
 
 builder.Services.AddSingleton<ProductServiceClient>();

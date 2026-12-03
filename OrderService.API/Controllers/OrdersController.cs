@@ -30,16 +30,36 @@ public class OrdersController : ControllerBase
         return order is null ? NotFound() : Ok(order);
     }
 
+
     [HttpPost]
     public async Task<ActionResult<OrderResponse>> Create(CreateOrderRequest request)
     {
-        var order = await _orderService.CreateAsync(request);
+        try
+        {
+            var order = await _orderService.CreateAsync(request);
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = order.Id },
-            order);
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = order.Id },
+                order);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                new { message = ex.Message });
+        }
     }
+
+
 
     [HttpPut("{id:int}/status")]
     public IActionResult UpdateStatus(

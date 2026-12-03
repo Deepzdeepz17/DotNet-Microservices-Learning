@@ -16,18 +16,40 @@ public class ProductServiceClient
 
     public async Task<ProductServiceResponse?> GetProductByIdAsync(int productId)
     {
-        var httpClient = _httpClientFactory.CreateClient("ProductService");
-
-        var response = await httpClient.GetAsync(
-            $"api/products/{productId}");
-
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        try
         {
-            return null;
+            var httpClient = _httpClientFactory.CreateClient("ProductService");
+
+            var response = await httpClient.GetAsync(
+                $"api/products/{productId}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            var product = await response.Content
+                .ReadFromJsonAsync<ProductServiceResponse>();
+
+            if (product is null)
+            {
+                throw new HttpRequestException(
+                    "ProductService returned an empty response.");
+            }
+
+            return product;
         }
-
-        response.EnsureSuccessStatusCode();
-
-        return await response.Content.ReadFromJsonAsync<ProductServiceResponse>();
+        catch (HttpRequestException ex)
+        {
+            throw new HttpRequestException(
+                "Unable to communicate with ProductService.", ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new HttpRequestException(
+                "ProductService request timed out or was cancelled.", ex);
+        }
     }
 }
