@@ -1,4 +1,5 @@
 
+using OrderService.API.Clients;
 using OrderService.API.DTOs;
 using OrderService.API.Models;
 
@@ -10,7 +11,14 @@ public class OrderService : IOrderService
 
     private readonly List<Order> _orders = [];
 
+    private readonly ProductServiceClient _productServiceClient;
+
     private int _nextId = 1;
+
+    public OrderService(ProductServiceClient productServiceClient)
+    {
+        _productServiceClient = productServiceClient;
+    }
 
     public IReadOnlyCollection<OrderResponse> GetAll()
     {
@@ -30,18 +38,36 @@ public class OrderService : IOrderService
         }
     }
 
-    public OrderResponse Create(CreateOrderRequest request)
+    public async Task<OrderResponse> CreateAsync(CreateOrderRequest request)
     {
+        // Step 1: Get product details from ProductService
+        var product = await _productServiceClient.GetProductByIdAsync(request.ProductId);
+
+        // Step 2: Check whether product exists
+        if (product is null)
+        {
+            throw new KeyNotFoundException(
+                $"Product with ID {request.ProductId} was not found.");
+        }
+
+        // Step 3: Check whether product is active
+        if (!product.IsActive)
+        {
+            throw new InvalidOperationException(
+                $"Product '{product.Name}' is currently inactive.");
+        }
+
+        // Step 4: Create order using trusted product details
         lock (_lock)
         {
             var order = new Order
             {
                 Id = _nextId++,
-                ProductId = request.ProductId,
-                ProductName = request.ProductName,
-                UnitPrice = request.UnitPrice,
+                ProductId = product.Id,
+                ProductName = product.Name,
+                UnitPrice = product.Price,
                 Quantity = request.Quantity,
-                TotalAmount = request.UnitPrice * request.Quantity,
+                TotalAmount = product.Price * request.Quantity,
                 OrderDate = DateTime.UtcNow,
                 Status = OrderStatus.Pending
             };

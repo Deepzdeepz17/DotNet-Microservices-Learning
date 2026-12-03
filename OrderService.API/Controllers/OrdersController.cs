@@ -31,9 +31,9 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<OrderResponse> Create(CreateOrderRequest request)
+    public async Task<ActionResult<OrderResponse>> Create(CreateOrderRequest request)
     {
-        var order = _orderService.Create(request);
+        var order = await _orderService.CreateAsync(request);
 
         return CreatedAtAction(
             nameof(GetById),

@@ -9,8 +9,7 @@ public interface IOrderService
 
     OrderResponse? GetById(int id);
 
-    OrderResponse Create(CreateOrderRequest request);
-
+    Task<OrderResponse> CreateAsync(CreateOrderRequest request);
     bool UpdateStatus(int id, UpdateOrderStatusRequest request);
 
     bool Delete(int id);
