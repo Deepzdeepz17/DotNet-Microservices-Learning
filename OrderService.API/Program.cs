@@ -1,4 +1,5 @@
 
+using OrderService.API.Clients;
 using OrderService.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,13 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<
     IOrderService,
     OrderService.API.Services.OrderService>();
+
+builder.Services.AddHttpClient("ProductService", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5001/");
+});
+
+builder.Services.AddSingleton<ProductServiceClient>();
 
 var app = builder.Build();
 
